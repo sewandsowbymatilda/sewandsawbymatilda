@@ -1,0 +1,104 @@
+rules_version = '2';
+
+// Sew & Sow by Matilda — Firestore security rules
+// • Matilda (anyone listed in /admins) can read and write everything.
+// • A signed-in customer can read only their own record, measurements, appointments and orders,
+//   request an appointment, cancel their own request, and accept the terms.
+// • Anyone can read the studio details, the visible price list, and one tracking page if they have its link.
+// • Nothing else is readable or writable.
+//
+// To publish: Firebase console → Firestore Database → Rules → replace everything with this file → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function ownsCustomer(cid) {
+      return signedIn()
+        && get(/databases/$(database)/documents/customers/$(cid)).data.uid == request.auth.uid;
+    }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // Add Matilda's UID here by hand in the Firebase console. Nobody can write it from the app.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /customers/{cid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, delete: if isAdmin();
+      // A customer may link their login (and email, for reminders) to an unclaimed record using its code,
+      // and accept the terms on their own record. Nothing else.
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.uid == null
+            && request.resource.data.uid == request.auth.uid
+            && onlyChanges(['uid', 'email']))
+        || (signedIn()
+            && resource.data.uid == request.auth.uid
+            && request.resource.data.termsAcceptedVia == 'portal'
+            && onlyChanges(['termsVersion', 'termsAcceptedAt', 'termsAcceptedVia']));
+
+      match /measurements/{mid} {
+        allow read: if isAdmin() || ownsCustomer(cid);
+        allow write: if isAdmin();
+      }
+
+      // Quotes, payments and balances: the customer can see theirs; only Matilda changes them.
+      match /orders/{oid} {
+        allow read: if isAdmin() || ownsCustomer(cid);
+        allow write: if isAdmin();
+      }
+
+      match /appointments/{aid} {
+        allow read: if isAdmin() || ownsCustomer(cid);
+        allow create: if isAdmin()
+          || (ownsCustomer(cid)
+              && request.resource.data.status == 'requested'
+              && request.resource.data.requestedBy == 'customer'
+              && request.resource.data.start is string);
+        allow update: if isAdmin()
+          || (ownsCustomer(cid)
+              && resource.data.status == 'requested'
+              && request.resource.data.status == 'cancelled'
+              && onlyChanges(['status']));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Studio details (WhatsApp number, email, area, hours): public, only Matilda edits.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public order-tracking pages: readable one at a time by anyone with the private link (no listing).
+    // They hold no prices or phone numbers. Only Matilda writes them.
+    match /tracking/{token} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+
+    // Price list: anyone can read visible items; only Matilda sees hidden ones and can change it.
+    match /catalog/{id} {
+      allow read: if resource.data.visible == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Matilda's Orders tab reads every order at once.
+    match /{path=**}/orders/{oid} {
+      allow read: if isAdmin();
+    }
+
+    // Matilda's calendar reads every appointment at once (collection group query).
+    match /{path=**}/appointments/{aid} {
+      allow read: if isAdmin();
+    }
+  }
+}

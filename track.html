@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track your order · Sew &amp; Sow</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4EEDF">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Pinyon+Script&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a class="site-brand" href="index.html"><img src="assets/logo.svg" alt="">Sew &amp; Sow</a>
+  <div class="site-links"><a class="btn gold" href="portal.html">My fittings</a></div>
+</nav>
+<main class="track-page" id="app"><p class="empty">Loading your order…</p></main>
+<script type="module">
+  import { STUDIO } from './js/config.js';
+  import { esc, ico, waLink, waIcon, fmtLongDate, trackerHtml, timelineHtml, ORDER_STATUS, STAGE_MSG, STAGES, stageIndex, progressPct } from './js/ui.js';
+  const app = document.getElementById('app');
+  const token = new URLSearchParams(location.search).get('t') || location.hash.slice(1);
+  const wa = text => `<a class="btn wa block" target="_blank" rel="noopener" href="${waLink(STUDIO.whatsapp, text)}">${waIcon} Message Matilda</a>`;
+  let t = null;
+  try {
+    const { api } = await import('./js/data.js');   // also loads Matilda's own WhatsApp number
+    if (token) t = await api.getTracking(token);
+  } catch (e) { console.warn(e); }
+  if (!t) {
+    app.innerHTML = `<p class="eyebrow">(Order tracking)</p><h1>We couldn't find that order</h1>
+      <p class="muted">Check that you opened the whole link Matilda sent you, or ask her for it again.</p>${wa('Hello Matilda 🌿 Could you please send me the tracking link for my order?')}`;
+  } else {
+    const last = (t.updates || []).slice().sort((a, b) => b.at - a.at)[0];
+    const i = stageIndex(t.status);
+    app.innerHTML = `
+      <p class="eyebrow">(Order tracking)</p>
+      <h1>${esc(t.title)}</h1>
+      <p class="muted">${t.firstName ? `For ${esc(t.firstName)} · ` : ''}${i >= 0 ? `Step ${i + 1} of ${STAGES.length}` : esc(ORDER_STATUS[t.status]?.label || '')}${t.dueDate ? ` · needed by ${esc(fmtLongDate(t.dueDate))}` : ''}</p>
+      ${i >= 0 ? `<div class="track-hero"><small>Right now</small><b>${esc(ORDER_STATUS[t.status].label)}</b>
+        <span>${esc(last?.note || STAGE_MSG[t.status] || '')}</span><span class="mini-track"><i style="width:${progressPct(t.status)}%"></i></span></div>` : ''}
+      ${trackerHtml(t)}
+      <h2 class="sec" style="margin-top:22px">Updates</h2>
+      ${timelineHtml(t.updates || [])}
+      ${wa(`Hello Matilda 🌿 It's ${t.firstName || 'me'}, about my ${t.title}. `)}
+      <a class="btn ghost block" href="portal.html">${ico('user')} See payments in my portal</a>`;
+  }
+</script>
+</body>
+</html>

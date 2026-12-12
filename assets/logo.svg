@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Sew &amp; Sow</title>
+  <circle cx="64" cy="64" r="62" fill="#5A4A0D"/>
+  <circle cx="64" cy="64" r="55" fill="none" stroke="#E8B84A" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <!-- needle -->
+  <g transform="rotate(-38 64 64)">
+    <path d="M64 22c2.6 0 4 2 4 5v62l-4 17-4-17V27c0-3 1.4-5 4-5Z" fill="#FFF3D8"/>
+    <rect x="62.2" y="27" width="3.6" height="11" rx="1.8" fill="#5A4A0D"/>
+  </g>
+  <!-- thread becoming a vine -->
+  <path d="M45 39c8-9 32-12 38 4 5 13-6 20-18 25s-21 12-17 26c2 7 8 11 14 13" fill="none" stroke="#CC961F" stroke-width="3" stroke-linecap="round"/>
+  <!-- leaves -->
+  <path d="M83 58c9-3 15 0 17 6-8 3-14 0-17-6Z" fill="#F3D789"/>
+  <path d="M58 80c-9-4-15-1-18 5 8 4 14 1 18-5Z" fill="#F3D789"/>
+  <path d="M62 107c3-8 9-11 15-9-2 8-8 11-15 9Z" fill="#F3D789"/>
+</svg>

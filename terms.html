@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terms · Sew &amp; Sow</title>
+<meta name="description" content="Sew & Sow by Matilda — tailored with a gentle hand">
+<meta name="theme-color" content="#F4EEDF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sew &amp; Sow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Pinyon+Script&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a class="site-brand" href="index.html"><img src="assets/logo.svg" alt="">Sew &amp; Sow</a>
+  <div class="site-links"><a href="index.html#prices">Prices</a><a class="btn gold" href="portal.html">My fittings</a></div>
+</nav>
+<main class="terms-page">
+  <p class="eyebrow">(Terms &amp; conditions)</p>
+  <h1>How we work together</h1>
+  <p class="muted">These terms keep things fair and clear for you and for Matilda. Customers accept them before work begins: in the customer portal, or by replying "I agree" on WhatsApp.</p>
+  <div id="terms"><p class="empty">Loading…</p></div>
+  <p class="muted small" id="ver"></p>
+  <div class="row-btns" style="max-width:520px">
+    <a class="btn primary" href="portal.html">My fittings</a>
+    <a class="btn wa" id="wa" target="_blank" rel="noopener">Questions? WhatsApp Matilda</a>
+  </div>
+</main>
+<footer class="site-foot"><p class="foot-small" style="margin-top:0;border:0;padding:0">© <span id="yr"></span> Sew &amp; Sow by Matilda · Eswatini</p></footer>
+<script type="module">
+  import { STUDIO } from './js/config.js';
+  try { await import('./js/data.js'); } catch {}   // loads Matilda's own policies and number
+  const { termsHtml, TERMS_VERSION } = await import('./js/terms.js');
+  const { waLink, waIcon } = await import('./js/ui.js');
+  document.getElementById('terms').innerHTML = termsHtml();
+  document.getElementById('ver').textContent = `Version ${TERMS_VERSION}`;
+  const wa = document.getElementById('wa');
+  wa.href = waLink(STUDIO.whatsapp, 'Hello Matilda 🌿 I have a question about your terms: ');
+  wa.insertAdjacentHTML('afterbegin', waIcon);
+  document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sew & Sow by Matilda</title>
+<meta name="description" content="Sew & Sow by Matilda — tailored with a gentle hand">
+<meta name="theme-color" content="#F4EEDF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sew &amp; Sow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Pinyon+Script&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a class="site-brand" href="#top"><img src="assets/logo.svg" alt="">Sew &amp; Sow</a>
+  <div class="site-links">
+    <a href="#services">Services</a><a href="#prices">Prices</a><a href="#faq">FAQ</a>
+    <a class="btn gold" href="portal.html">My fittings</a>
+  </div>
+</nav>
+
+<header class="hero-land" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow">(Tailoring · Eswatini)</p>
+    <h1>Sew &amp; Sow</h1>
+    <p class="script">by Matilda</p>
+    <p class="lead" id="lead">Tailored with a gentle hand. Clothing sewn with care and plenty of patience.</p>
+    <div class="hero-cta">
+      <a class="btn primary" data-wa="Hello Matilda 🌿 I'd like to book a fitting.">Book a fitting</a>
+      <a class="btn ghost" href="#prices">See prices</a>
+    </div>
+  </div>
+  <div class="hero-art"><img src="assets/aesthetic.jpg" alt="Watercolour of a dress form in front of pinned sewing patterns and lace"></div>
+</header>
+
+<section class="band cream" id="services">
+  <div class="band-inner">
+    <div class="band-head">
+      <div><p class="eyebrow">(What I make)</p><h2>Clothes that fit the way they should</h2></div>
+      <p>Every piece starts with careful measurements and a conversation about what you love to wear.</p>
+    </div>
+    <div class="services" id="services-list"></div>
+  </div>
+</section>
+
+<section class="band" id="prices">
+  <div class="band-inner">
+    <div class="band-head">
+      <div><p class="eyebrow">(Pricing)</p><h2>Our prices</h2></div>
+      <p>Starting prices for each kind of work. Final prices depend on your fabric and design. Ask Matilda for a quote anytime.</p>
+    </div>
+    <div class="plans" id="plans"><p class="empty">Loading prices…</p></div>
+  </div>
+</section>
+
+<section class="band cream" id="faq">
+  <div class="band-inner faq-wrap">
+    <div>
+      <p class="eyebrow">(FAQs)</p>
+      <h2>Frequently asked questions</h2>
+      <p class="muted">Can't find your answer? Matilda is always happy to chat.</p>
+      <a class="btn primary" data-wa="Hello Matilda 🌿 I have a question: ">Ask on WhatsApp</a>
+    </div>
+    <div class="faq" id="faq-list"></div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div>
+      <h3><img src="assets/logo.svg" alt="">Sew &amp; Sow</h3>
+      <p class="script">by Matilda</p>
+      <p>Tailored with a gentle hand.</p>
+    </div>
+    <div>
+      <p class="eyebrow" style="color:var(--honey)">(Get in touch)</p>
+      <ul id="contact">
+        <li><a data-wa="Hello Matilda 🌿 ">__WA__ WhatsApp Matilda</a></li>
+        <li><a href="portal.html">__USER__ My fittings &amp; measurements</a></li>
+        <li><a href="#prices">__TAG__ Price list</a></li>
+        <li><a href="terms.html">__FILE__ Terms &amp; conditions</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow" style="color:var(--honey)">(For Matilda)</p>
+      <ul><li><a href="studio.html">__LOGIN__ Studio sign in</a></li></ul>
+    </div>
+  </div>
+  <p class="foot-small">© <span id="yr"></span> Sew &amp; Sow by Matilda · Eswatini</p>
+</footer>
+
+<script type="module">
+  import { STUDIO } from './js/config.js';
+  import { waLink, waIcon, ico, esc, groupCatalog, priceText, money, services, serviceOn, publicCatalog, servicesSentence } from './js/ui.js';
+  const $ = s => document.querySelector(s);
+  // Loads Matilda's own studio details (WhatsApp number, email, area, hours) before anything uses them.
+  let api = null;
+  try { ({ api } = await import('./js/data.js')); } catch {}
+
+  // WhatsApp links
+  document.querySelectorAll('[data-wa]').forEach(a => {
+    a.href = waLink(STUDIO.whatsapp, a.dataset.wa); a.target = '_blank'; a.rel = 'noopener';
+  });
+  const foot = document.querySelector('.site-foot');
+  foot.innerHTML = foot.innerHTML.replace('__WA__', ico('message')).replace('__USER__', ico('user')).replace('__TAG__', ico('tag')).replace('__LOGIN__', ico('arrow')).replace('__FILE__', ico('file'));
+  const extra = [
+    STUDIO.email && `<li><a href="mailto:${esc(STUDIO.email)}">${ico('mail')} ${esc(STUDIO.email)}</a></li>`,
+    STUDIO.area && `<li><span class="foot-line">${ico('mapPin')} ${esc(STUDIO.area)}</span></li>`,
+    STUDIO.hours && `<li><span class="foot-line">${ico('clock')} ${esc(STUDIO.hours)}</span></li>`
+  ].filter(Boolean).join('');
+  $('#contact').insertAdjacentHTML('afterbegin', extra);
+  foot.querySelectorAll('[data-wa]').forEach(a => { a.href = waLink(STUDIO.whatsapp, a.dataset.wa); a.target = '_blank'; a.rel = 'noopener'; });
+  $('#yr').textContent = new Date().getFullYear();
+
+  // services (Matilda switches these on and off in her studio)
+  const sentence = servicesSentence();
+  if (sentence) $('#lead').textContent = `Tailored with a gentle hand. ${sentence}, sewn with care and plenty of patience.`;
+  const on = services().filter(s => s.on !== false);
+  $('#services-list').innerHTML = on.map(s =>
+    `<article class="service"><span>${ico(s.ico || 'scissors')}</span><h3>${esc(s.title)}</h3><p>${esc(s.desc || '')}</p></article>`).join('');
+  if (!on.length) $('#services').hidden = true;
+
+  // FAQ
+  $('#faq-list').innerHTML = STUDIO.faqs.map(([q, a, svc, offA]) => [q, svc && !serviceOn(svc) ? offA : a]).filter(([, a]) => a).map(([q, a], i) =>
+    `<details ${i === 0 ? 'open' : ''}><summary><span class="pm"></span>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+
+  // pricing cards
+  const box = $('#plans');
+  try {
+    if (!api) throw 0;
+    const groups = groupCatalog(publicCatalog(await api.listCatalog()));
+    if (!groups.length) throw 0;
+    const featured = Math.max(0, groups.findIndex(([c]) => /dress/i.test(c)));
+    box.innerHTML = groups.map(([cat, items], i) => {
+      const priced = items.filter(x => x.priceType !== 'quote' && x.price !== '');
+      const low = priced.length ? Math.min(...priced.map(x => Number(x.price))) : null;
+      return `<article class="plan ${i === featured ? 'featured' : ''}">
+        <header><p class="eyebrow">(${items.length} item${items.length === 1 ? '' : 's'})</p><h3>${esc(cat)}</h3></header>
+        <div class="from">${low != null ? `<small>from </small>${money(low)}` : '<small>Price on request</small>'}</div>
+        <ul>${items.slice(0, 5).map(it => `<li><span>${esc(it.name)}</span><span>${esc(priceText(it))}</span></li>`).join('')}
+          ${items.length > 5 ? `<li class="muted"><span>+ ${items.length - 5} more in the portal</span></li>` : ''}</ul>
+        <a class="btn" target="_blank" rel="noopener" href="${waLink(STUDIO.whatsapp, `Hello Matilda 🌿 I'd like to ask about ${cat.toLowerCase()}. `)}">Ask Matilda ${ico('arrow')}</a>
+      </article>`;
+    }).join('');
+  } catch { box.innerHTML = '<p class="empty">Message Matilda for prices.</p>'; }
+</script>
+</body>
+</html>
